@@ -8,7 +8,11 @@
       "default": "./src/index.js",
       "types": "./src/index.d.ts"
     },
-    "./telegram": "./src/telegram.js"
+    "./telegram": "./src/telegram.js",
+    "./immune": {
+      "types": "./src/immune.d.ts",
+      "default": "./src/immune.js"
+    }
   },
   "files": [
     "src",
@@ -25,7 +29,11 @@
     "audit-log",
     "offline-first",
     "telegram",
-    "security"
+    "security",
+    "prompt-injection",
+    "ai-safety",
+    "red-team",
+    "guardrails"
   ],
   "license": "MIT",
   "main": "src/index.js",
@@ -35,7 +43,7 @@
   },
   "type": "module",
   "types": "src/index.d.ts",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": "Ananya Derjew Zewudie",
   "homepage": "https://github.com/Anani1213/fikad#readme",
   "repository": {

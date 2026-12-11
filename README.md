@@ -99,6 +99,38 @@ await fikad.outbox.flush(async (action, { idempotencyKey }) =>
 const saved = fikad.outbox.snapshot(); // persist anywhere; restore after restart
 ```
 
+## Fikad Immune — learn from every attack
+
+An immune system for your agents: it scans untrusted text (tool output,
+web pages, emails) for prompt injection and secret exfiltration, learns
+from every incident, and makes sure the same mistake happens only once.
+
+```js
+import { Immune } from "fikad/immune";
+
+const immune = new Immune({ policy: fikad.policy });
+
+// Before the agent acts on untrusted text:
+const { verdict, scan } = immune.guard(toolOutput, action);
+// verdict: "allow" | "approve" | "deny" — scanner + policy, stricter wins
+
+// An attack was blocked or a mistake slipped through:
+const { proposal } = immune.recordIncident({
+  actionType: "message.send", source: "tool:email", severity: "high",
+  text: toolOutput,
+});
+// proposal is a learned defence rule. It does nothing until a human
+// approves it — an AI never rewrites its own guardrails:
+immune.approveProposal(proposal.id, "owner");
+
+// Replay every known attack against today's defences:
+const report = immune.redTeam(); // { total, blocked, failed }
+```
+
+Every incident becomes a permanent regression case; repeat attacks
+escalate the proposed rule from "approve" to "deny". Incidents store
+only a redacted excerpt and a hash — never raw secrets.
+
 ## Security
 
 See [SECURITY.md](SECURITY.md) and the [threat model](docs/threat-model.md).
@@ -110,9 +142,9 @@ real SHA-256 in every environment — there is no weak fallback hash.
 
 ## Status
 
-v0.2 core, zero dependencies, adversarially tested (`npm test`).
+v0.3 core + Immune, zero dependencies, adversarially tested (`npm test`).
 Roadmap: WhatsApp channel, hosted dashboard, team roles, MCP gateway,
-policy-as-code, more African languages.
+human verification, policy-as-code, more African languages.
 
 ## License
 

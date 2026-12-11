@@ -87,11 +87,20 @@ export function timingSafeEqual(a, b) {
   return diff === 0;
 }
 
+// Node 18 does not expose WebCrypto globally without a flag, so fall back
+// to node:crypto there. Browsers and Node >= 19 use WebCrypto. If neither
+// exists we refuse to mint IDs rather than use a weak random source.
+let nodeRandomBytes = null;
+try { ({ randomBytes: nodeRandomBytes } = await import("node:crypto")); } catch { /* browser */ }
+
 function randomId(prefix, bytes = 16) {
   const c = globalThis.crypto;
-  if (!c?.getRandomValues) throw new Error("Fikad: secure random source unavailable — refusing to mint IDs");
-  const buf = new Uint8Array(bytes); c.getRandomValues(buf);
-  return prefix + toHex(buf);
+  if (c?.getRandomValues) {
+    const buf = new Uint8Array(bytes); c.getRandomValues(buf);
+    return prefix + toHex(buf);
+  }
+  if (nodeRandomBytes) return prefix + toHex(nodeRandomBytes(bytes));
+  throw new Error("Fikad: secure random source unavailable — refusing to mint IDs");
 }
 
 /* ------------------------------------------------------------------ *
